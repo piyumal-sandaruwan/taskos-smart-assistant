@@ -1,9 +1,37 @@
-<Window x:Class="TaskOS.Demo.NotificationWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TaskOS Demo" Width="390" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" AllowsTransparency="True" Background="Transparent" Opacity="0" Loaded="Window_Loaded" Closing="Window_Closing">
-  <Border Background="#FF171923" CornerRadius="14" Padding="20" BorderBrush="#FF343746" BorderThickness="1"><Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.35"/></Border.Effect>
+<Window x:Class="TaskOS.Demo.NotificationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TaskOS Demo" Width="390" SizeToContent="Height" MaxHeight="520"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False"
+        Topmost="True" AllowsTransparency="True" Background="Transparent"
+        Opacity="0" Loaded="Window_Loaded" Closing="Window_Closing">
+  <Window.Resources>
+    <Style x:Key="QuietButton" TargetType="Button">
+      <Setter Property="Foreground" Value="#FFE7E9F1"/><Setter Property="Background" Value="#FF1B2944"/>
+      <Setter Property="BorderBrush" Value="#FF3B5689"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="12,8"/><Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Background" Value="#FF263D67"/><Setter TargetName="Surface" Property="BorderBrush" Value="#FF6FA9F5"/></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.76"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.5"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Border CornerRadius="22" Background="#8010182B" BorderBrush="#556FA9F5" BorderThickness="1" Padding="8">
     <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <DockPanel><Button DockPanel.Dock="Right" Content="×" Width="30" Height="30" FontSize="20" Foreground="#FFB9BBC7" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="Close_Click" ToolTip="Close notification"/><StackPanel VerticalAlignment="Center"><TextBlock Text="TASKOS DEMO" Foreground="#FF9B9DFB" FontSize="10" FontWeight="Bold"/><TextBlock Text="Ideas due today or earlier" Foreground="White" FontSize="19" FontWeight="SemiBold" Margin="0,4,0,0"/></StackPanel></DockPanel>
-      <ScrollViewer Grid.Row="1" MaxHeight="360" VerticalScrollBarVisibility="Auto" Margin="0,16,0,4"><ItemsControl x:Name="IdeasList"><ItemsControl.ItemTemplate><DataTemplate><Border Background="#FF222531" CornerRadius="8" Padding="12" Margin="0,0,0,8"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding Title}" Foreground="#FFE5E6EC" FontSize="14" TextWrapping="Wrap"/><TextBlock Text="{Binding ReminderLabel}" Foreground="#FF9B9DFB" FontSize="11" Margin="0,5,0,0"/></StackPanel><Button Grid.Column="1" Content="Mark as Done" Tag="{Binding Id}" Click="Done_Click" Padding="8,5" Margin="10,0,0,0" VerticalAlignment="Center"/></Grid></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
-      <TextBlock Grid.Row="2" Text="Closes automatically in 10 seconds." Foreground="#FF898C99" FontSize="11"/>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Border Width="30" Height="30" CornerRadius="9" Background="#2D9297FF" VerticalAlignment="Center"><TextBlock Text="T" Foreground="#FF8FCBFF" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border><StackPanel Margin="10,0,0,0" VerticalAlignment="Center"><TextBlock Text="TASKOS" Foreground="#FFA7B7D7" FontSize="10" FontWeight="Bold"/><TextBlock Text="Your ideas" Foreground="White" FontSize="19" FontWeight="SemiBold" Margin="0,2,0,0"/></StackPanel></StackPanel>
+        <Button Grid.Column="1" Content="×" Width="32" Height="32" FontSize="19" Foreground="#FFC3C5D0" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="Close_Click" ToolTip="Dismiss" MouseEnter="Close_MouseEnter" MouseLeave="Close_MouseLeave"/>
+      </Grid>
+      <ScrollViewer x:Name="IdeasScroller" Grid.Row="1" MaxHeight="340" VerticalScrollBarVisibility="Auto" Margin="0,15,0,5"><ItemsControl x:Name="IdeasList"><ItemsControl.ItemTemplate><DataTemplate>
+        <Border Background="#B81A2C4D" CornerRadius="14" Padding="13" Margin="0,0,0,8" MouseLeftButtonUp="IdeaBody_Click" Cursor="Hand"><Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="#FF3B5689"/><Setter Property="BorderThickness" Value="1"/><Style.Triggers><DataTrigger Binding="{Binding IsOverdue}" Value="True"><Setter Property="BorderBrush" Value="#FF6B79A8"/></DataTrigger></Style.Triggers></Style></Border.Style>
+          <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel><TextBlock Text="{Binding Title}" Foreground="#FFF1F1F5" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding ReminderLabel}" Foreground="{Binding MetadataBrush}" FontSize="11" Margin="0,5,0,0"/></StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0"><Button Content="Open" Style="{StaticResource QuietButton}" Tag="{Binding Id}" Click="OpenIdea_Click" Padding="10,7"/><Button Content="Done" Style="{StaticResource QuietButton}" Tag="{Binding Id}" Click="Done_Click" Padding="10,7" Margin="6,0,0,0" Background="#CC31604F" BorderBrush="#FF595E88"/></StackPanel>
+          </Grid>
+        </Border>
+      </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+      <Grid Grid.Row="2" Margin="0,5,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock x:Name="FooterText" Text="Click an idea to preview it" Foreground="#FFA7B7D7" FontSize="11" VerticalAlignment="Center"/><Button x:Name="DashboardButton" Grid.Column="1" Content="Dashboard" Style="{StaticResource QuietButton}" Click="Dashboard_Click" Margin="0,0,6,0"/><Button x:Name="OpenAppButton" Grid.Column="2" Content="Open App" Style="{StaticResource QuietButton}" Click="OpenApp_Click" Visibility="Collapsed"/></Grid>
     </Grid>
   </Border>
 </Window>
+
+
